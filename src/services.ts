@@ -49,10 +49,11 @@ const BackendService = {
     OpenAuthorizationWall : async () => {
         window.open(LEAD_CONNECTOR_OAUTH_URL, '_blank');
     },
-    ValidateAuthCode : async (code : string ) => {
+    ValidateAuthCode : async (code : string, state : string ) => {
         return await wpFetch(
             getApiURL("wp_validate_oauth", {
-                code
+                code,
+                state
             })
         );
     },
