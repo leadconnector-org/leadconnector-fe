@@ -88,7 +88,14 @@ oauthUrl.searchParams.set(
   "scope",
   "funnels/funnel.readonly funnels/page.readonly wordpress.site.readonly",
 );
-oauthUrl.searchParams.set("state", currentURL);
+const oauthReturnUrl = new URL(currentURL);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const oauthStateNonce = (window as any).leadconnector_admin_settings
+  ?.oauth_state;
+if (oauthStateNonce) {
+  oauthReturnUrl.searchParams.set("lc_oauth_state", oauthStateNonce);
+}
+oauthUrl.searchParams.set("state", oauthReturnUrl.toString());
 export const LEAD_CONNECTOR_OAUTH_URL = oauthUrl.toString();
 
 export const LC_PROD_BASE_URL = config.LEAD_CONNECTOR_APP_BASE_URL;
