@@ -24,7 +24,10 @@ const checkForOAuthAuthorization = async () => {
   const authCode = getOAuthCodeFromUrl(urlParams);
   if (authCode) {
     isAuthorizing.value = true;
-    await BackendService.ValidateAuthCode(authCode);
+    // CSRF token round-tripped through the OAuth `state`; PHP rejects the
+    // redemption if it does not match the token this admin was issued.
+    const oauthState = urlParams.get("lc_oauth_state") || "";
+    await BackendService.ValidateAuthCode(authCode, oauthState);
     isAuthorizing.value = false;
   }
 };
@@ -40,6 +43,7 @@ const continueToDashboard = () => {
   emit("init-checks");
   urlParams.delete("leadconnector_token");
   urlParams.delete("code");
+  urlParams.delete("lc_oauth_state");
 };
 
 onMounted(() => {
