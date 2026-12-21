@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BackendService from "@/services";
+import { OAUTH_CODE_PATTERN, OAUTH_STATE_PATTERN } from "@/constants";
 import { CheckCircleIcon } from "@/icons";
 import { UIButton } from "@/ui";
 import { onMounted, ref } from "vue";
@@ -9,11 +10,11 @@ const emit = defineEmits(["init-checks"]);
 
 const getOAuthCodeFromUrl = (urlParams: URLSearchParams): string | null => {
   const prefixed = urlParams.get("leadconnector_token");
-  if (prefixed && prefixed.length === 40) {
+  if (prefixed && OAUTH_CODE_PATTERN.test(prefixed)) {
     return prefixed;
   }
   const legacy = urlParams.get("code");
-  if (legacy && legacy.length === 40) {
+  if (legacy && OAUTH_CODE_PATTERN.test(legacy)) {
     return legacy;
   }
   return null;
@@ -24,7 +25,8 @@ const checkForOAuthAuthorization = async () => {
   const authCode = getOAuthCodeFromUrl(urlParams);
   if (authCode) {
     isAuthorizing.value = true;
-    const oauthState = urlParams.get("lc_oauth_state") || "";
+    const rawState = urlParams.get("lc_oauth_state") || "";
+    const oauthState = OAUTH_STATE_PATTERN.test(rawState) ? rawState : "";
     await BackendService.ValidateAuthCode(authCode, oauthState);
     isAuthorizing.value = false;
   }

@@ -1,6 +1,9 @@
 import { config } from "./config";
 
 export const PERMAS_LINKS_ERROR_STR = `It seems like your account's Permalink Settings set to 'plain', please change it in order to use this plugin, more info <a href='https://wordpress.org/support/article/settings-permalinks-screen/' target='_blank'>here.</a>`;
+
+export const OAUTH_CODE_PATTERN = /^[A-Za-z0-9_-]{40}$/;
+export const OAUTH_STATE_PATTERN = /^[a-f0-9]{32}$/i;
 export const getApiURL = function (
   endpoint: string,
   data?: object,
@@ -20,7 +23,7 @@ export const getApiURL = function (
     directEndpoint,
   )}`;
   if (data) {
-    apiURL = apiURL + `&data=${JSON.stringify(data)}`;
+    apiURL = apiURL + `&data=${encodeURIComponent(JSON.stringify(data))}`;
   }
 
   return apiURL;
