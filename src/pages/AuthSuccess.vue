@@ -24,7 +24,8 @@ const checkForOAuthAuthorization = async () => {
   const authCode = getOAuthCodeFromUrl(urlParams);
   if (authCode) {
     isAuthorizing.value = true;
-    await BackendService.ValidateAuthCode(authCode);
+    const oauthState = urlParams.get("lc_oauth_state") || "";
+    await BackendService.ValidateAuthCode(authCode, oauthState);
     isAuthorizing.value = false;
   }
 };
@@ -40,6 +41,7 @@ const continueToDashboard = () => {
   emit("init-checks");
   urlParams.delete("leadconnector_token");
   urlParams.delete("code");
+  urlParams.delete("lc_oauth_state");
 };
 
 onMounted(() => {
